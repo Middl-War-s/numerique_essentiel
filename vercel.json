@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "buildCommand": "echo \"site statique discover, aucun build\"",
+  "outputDirectory": "discover",
   "cleanUrls": true
 }
