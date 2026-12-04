@@ -21,7 +21,13 @@ createServer(async (req, res) => {
     if ((await stat(f)).isDirectory()) f = path.join(f, 'index.html');
     let body = await readFile(f);
     const type = TYPES[path.extname(f)] ?? 'application/octet-stream';
-    const head = { 'Content-Type': type, 'Cache-Control': 'no-cache' };
+    // Les images et la police sont stables : on les met en cache longue durée pour qu'une
+    // actualisation les reprenne du cache (téléchargement ≈ 0) au lieu de les re-télécharger.
+    // Le HTML reste en « no-cache » (revalidé) pour toujours servir la dernière version.
+    const ext = path.extname(f);
+    const cacheable = ['.avif', '.webp', '.jpg', '.png', '.woff2', '.woff'].includes(ext);
+    const head = { 'Content-Type': type,
+      'Cache-Control': cacheable ? 'public, max-age=604800' : 'no-cache' };
     if (type.startsWith('text/') && /gzip/.test(req.headers['accept-encoding'] ?? '')) {
       body = gzipSync(body, { level: 6 });
       head['Content-Encoding'] = 'gzip';
