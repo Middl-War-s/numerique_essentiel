@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="theme-color" content="#b4532c">
+<link rel="icon" href="data:,">
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#info">Aller au contenu</a>
+<header class="top">
+<a class="brand" href="index.html">Mauritanie<span>360°</span></a>
+<details class="menu"><summary>Lieux</summary><nav aria-label="Lieux à découvrir"><ul>{{menu}}</ul></nav></details>
+</header>
+<div class="stage">
+<canvas id="cv" tabindex="0" role="img" aria-label="{{alt}}. Vue à 360° : glissez, ou utilisez les flèches et les touches plus et moins du clavier."></canvas>
+<img id="still" class="still" alt="{{alt}}" hidden>
+<noscript><picture><source srcset="{{nsavif}}" type="image/avif"><img class="still" src="{{nswebp}}" alt="{{alt}}"></picture></noscript>
+<p class="hint" id="hint" aria-hidden="true">↔ Glissez pour explorer à 360°</p>
+</div>
+<main id="info" class="card">
+<p class="region">{{region}}</p>
+<h1>{{name}}</h1>
+<p class="desc">{{desc}}</p>
+{{extra}}
+<nav class="pn" aria-label="Lieu précédent ou suivant">{{prevnext}}</nav>
+</main>
+<footer class="eroom" aria-live="polite">
+<div class="em"><b>EROOM</b><span>Page <strong id="ep">…</strong></span><span>Session <strong id="es">…</strong></span><span>Max autorisé <strong id="eb">…</strong> <span id="ek"></span></span><svg id="sp" viewBox="0 0 60 16" aria-hidden="true"></svg>
+<details><summary>C'est quoi ?</summary><p>EROOM, c'est Moore à l'envers : à chaque page, ce site pèse au plus les deux tiers de la page précédente, jusqu'à un seuil de {{seuil}}. Plus vous explorez, plus il s'allège : la 3D Three.js laisse la place à un moteur WebGL de 1,5 Ko, et l'image devient plus petite. Rendu actuel : <span id="eg">…</span>.</p><button id="er" type="button">Nouvelle session (qualité maximale)</button></details></div>
+</footer>
+<script type="application/json" id="eroom-data">{{data}}</script>
+<script>{{js}}</script>
+</body>
+</html>

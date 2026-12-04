@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>history.scrollRestoration = 'manual'; /* le site place lui-même la section de l'URL */</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Découvrez la Mauritanie</title>
+<meta name="description" content="Un voyage en 3D, de l'espace jusqu'aux plus beaux sites de Mauritanie.">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter : police libre la plus proche du SF Pro d'Apple, utilisée quand SF n'est pas disponible -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070f;
+  --label:#f5f5f7; --label-2:rgba(245,245,247,.74); --label-3:rgba(245,245,247,.5);
+  --accent:#ff9f45; --gold:#f2c879; --sand:#ead6ae;
+  --sep:rgba(255,255,255,.12); --material:linear-gradient(180deg,rgba(40,40,48,.8),rgba(18,18,24,.86));
+  --radius:28px; --ease:cubic-bezier(.22,1,.36,1);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+html.snap{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font:400 17px/1.47 var(--font);letter-spacing:-.011em;color:var(--label);overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* ---------- Globe (fond fixe) ---------- */
+#globe{position:fixed;inset:0;z-index:0;pointer-events:none;direction:ltr}
+.veil,.veil::after{position:fixed;inset:0;z-index:1;pointer-events:none}
+.veil{background:radial-gradient(ellipse at center,transparent 45%,rgba(5,7,15,.6) 100%)}
+.veil::after{content:"";opacity:0;transition:opacity 1.2s var(--ease);
+  background:linear-gradient(to right,rgba(5,7,15,.72),rgba(5,7,15,.15) 60%,rgba(5,7,15,.35))}
+body.in-landmark .veil::after{opacity:1}
+
+/* ---------- Barre de navigation (style Apple) ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:10;height:52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(22px,env(safe-area-inset-left));background:rgba(10,10,14,.6);border-bottom:1px solid var(--sep);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px)}
+.nav .brand{font:600 17px/1 var(--font-display);letter-spacing:-.02em}
+.nav .brand span{color:var(--accent)}
+
+/* ---------- Sections ---------- */
+section{position:relative;z-index:2;min-height:100vh;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;align-items:center;padding:96px clamp(22px,6vw,96px) 48px}
+
+.eyebrow{font:600 17px/1.2 var(--font-display);color:var(--accent);letter-spacing:-.01em}
+.headline{font:700 clamp(40px,7.5vw,96px)/1.04 var(--font-display);letter-spacing:-.035em}
+.sub{font-size:clamp(19px,2vw,24px);line-height:1.35;color:var(--label-2);letter-spacing:-.015em}
+
+.hero{flex-direction:column;justify-content:center;text-align:center}
+.hero .headline{margin:10px 0 18px;background:linear-gradient(180deg,#fff 30%,var(--sand));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{max-width:620px;margin:0 auto 34px}
+.actions{display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:13px 26px;border-radius:980px;border:0;cursor:pointer;
+  font:500 17px/1 var(--font);letter-spacing:-.01em;background:var(--accent);color:#1d1d1f;
+  transition:filter .3s var(--ease),transform .3s var(--ease)}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.link{font-size:17px;color:var(--accent)}
+.link:hover{text-decoration:underline}
+.scroll-hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;font-size:12px;color:var(--label-3);
+  display:flex;flex-direction:column;align-items:center;gap:8px;letter-spacing:.02em}
+.scroll-hint i{width:22px;height:34px;border:1.5px solid var(--label-3);border-radius:12px;position:relative}
+.scroll-hint i::after{content:"";position:absolute;top:6px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--label);animation:wheel 2s var(--ease) infinite}
+@keyframes wheel{to{transform:translateY(12px);opacity:0}}
+
+/* Carte « matériau » translucide (Apple) */
+.material{background:var(--material);border:1px solid var(--sep);border-radius:var(--radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.35)}
+
+
+/* Lieux */
+.landmark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,80px);align-items:center}
+.card{padding:clamp(28px,3.4vw,48px)}
+.card h2{font:700 clamp(32px,4.2vw,56px)/1.07 var(--font-display);letter-spacing:-.03em;margin:8px 0 14px}
+.card p{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--label-2)}
+.card .eyebrow{color:var(--accent);font-size:15px;line-height:1.3}
+.card .meta{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--sep);font-size:14px;color:var(--label-3)}
+
+.stage{perspective:1400px}
+.tilt{position:relative;transform-style:preserve-3d}
+.frame{position:relative;overflow:hidden;border-radius:var(--radius);aspect-ratio:4/5;max-height:72vh;width:100%;cursor:zoom-in;
+  box-shadow:0 40px 90px rgba(0,0,0,.5);isolation:isolate}
+.frame{background:radial-gradient(120% 90% at 30% 20%,var(--c1,#f2c879),var(--c2,#ff9f45) 55%,#0b1020 120%)}
+.frame img,.frame .ph{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.frame img{opacity:0;transition:opacity .8s var(--ease)}
+.frame img.ok{opacity:1}
+.frame .ph{display:grid;place-items:center;text-align:center;padding:24px;font:700 clamp(28px,4vw,48px)/1.1 var(--font-display);letter-spacing:-.03em;color:rgba(255,255,255,.75);
+  background:radial-gradient(120% 90% at 30% 20%,var(--c1,#f2c879),var(--c2,#ff9f45) 55%,#0b1020 120%)}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.shine{position:absolute;inset:-50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.16),transparent 35%)}
+.badge{position:absolute;bottom:18px;left:18px;transform:translateZ(60px);padding:6px 12px;border-radius:980px;font-size:13px;font-weight:500;
+  color:var(--label);background:rgba(20,20,24,.72);border:1px solid var(--sep);pointer-events:none}
+
+/* Fin */
+.outro{flex-direction:column;justify-content:center;text-align:center}
+.outro .headline{font-size:clamp(40px,6.5vw,84px);margin:8px 0 16px}
+.outro .sub{max-width:560px;margin:0 auto 34px}
+.credits{position:absolute;left:0;right:0;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 44px);padding:0 24px;font-size:11px;line-height:1.5;color:var(--label-3)}
+.credits a{text-decoration:underline;text-underline-offset:2px}
+
+/* Pagination (capsule style Apple) */
+/* Poids des pages (bandeau) */
+.weight{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:14px;align-items:center;
+  padding:8px 14px;border-radius:980px;background:rgba(24,24,30,.78);border:1px solid var(--sep);font-size:13px;color:var(--label-2);
+  font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.weight.hidden{opacity:0;transform:translateY(10px)}
+.weight b{color:var(--label);font-weight:600}
+.weight #w-budget{color:var(--label-3)}
+.weight #w-ok{display:inline-block;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.weight #w-ok.pop{opacity:0;transform:scale(.6)}
+.weight i{width:1px;height:14px;background:var(--sep)}
+.card .meta b{color:var(--label-2);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:820px){.weight{left:12px;bottom:12px;font-size:12px;padding:6px 12px;gap:10px}}
+.dots{position:fixed;right:max(18px,env(safe-area-inset-right));top:50%;translate:0 -50%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:12px 9px;border-radius:980px;background:rgba(24,24,30,.72);border:1px solid var(--sep);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.dots.hidden{opacity:0;transform:translateX(12px);pointer-events:none}
+.dots button{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:980px;background:rgba(255,255,255,.38);cursor:pointer;
+  font:inherit;color:inherit;transition:height .5s var(--ease),background .5s var(--ease)}
+@media (hover:hover){.dots button:hover{background:rgba(255,255,255,.7)}.dots button:hover span{opacity:1;transform:none}}
+.dots button[aria-current="true"]{height:26px;background:var(--label)}
+.dots button span{position:absolute;right:22px;top:50%;translate:0 -50%;white-space:nowrap;font-size:13px;font-weight:500;padding:5px 11px;border-radius:980px;
+  background:rgba(24,24,30,.9);border:1px solid var(--sep);
+  opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.dots button:focus-visible span{opacity:1;transform:none}
+
+/* Repère sur le globe */
+.pin{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--accent),0 0 24px 6px rgba(255,159,69,.7);transform:translate(-50%,-50%);position:relative}
+.pin::before,.pin::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--accent);animation:pulse 2.4s var(--ease) infinite}
+.pin::after{animation-delay:1.2s}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:820px){
+  section{padding:72px 20px 60px}
+  .landmark{grid-template-columns:1fr;align-content:center;gap:16px;padding-right:44px}
+  .landmark .stage{order:-1}
+  .frame{aspect-ratio:4/3;max-height:40vh}
+  .card{padding:22px 22px 20px}
+  .card .meta{margin-top:14px;padding-top:12px}
+  .dots{right:10px;padding:10px 7px;gap:9px}
+  .dots button{width:7px;height:7px}
+  .dots button[aria-current="true"]{height:22px}
+}
+/* Petits téléphones peu hauts : réduire la photo et dégager le bas pour le bandeau */
+@media (max-width:820px) and (max-height:760px){
+  section{padding-bottom:84px}
+  .frame{max-height:28vh}
+  .card .meta{margin-top:10px;padding-top:10px;flex-wrap:wrap;gap:2px 16px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  section{padding:52px 20px 60px}
+  .landmark{grid-template-columns:1fr 1.1fr;padding-right:48px;gap:24px}
+  .landmark .stage{order:0}
+  .frame{aspect-ratio:4/3;max-height:66vh}
+  .card p{font-size:14px;line-height:1.4}
+  .card h2{margin:4px 0 8px}
+  .card .meta{margin-top:10px;padding-top:8px}
+  .weight{bottom:10px;left:12px;font-size:12px;padding:6px 12px;gap:10px}
+  .credits{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 44px)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="globe" aria-hidden="true"></div>
+<div class="veil"></div>
+
+<header class="nav">
+  <a class="brand" href="./" data-go="hero">Mauritanie<span>.</span></a>
+</header>
+
+<nav class="dots hidden" id="dots" aria-label="Lieux"></nav>
+<div class="weight hidden" id="weight" role="status" aria-live="polite"><span>Page&nbsp;: <b id="w-page">…</b> <span id="w-ok"></span></span><span id="w-budget"></span><i></i><span>Session&nbsp;: <b id="w-total">…</b></span></div>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <p class="eyebrow">Mauritanie</p>
+    <h1 class="headline">Découvrez la Mauritanie.</h1>
+    <p class="sub">Un voyage de l'espace jusqu'au cœur du désert&nbsp;: cités caravanières, rochers géants et rivages de l'Atlantique.</p>
+    <div class="actions">
+      <button class="btn" id="start" type="button">Commencer le voyage</button>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><i></i>Faites défiler</div>
+  </section>
+
+
+  <!-- Les sections des lieux sont générées à partir du tableau LANDMARKS -->
+  <div id="landmarks"></div>
+
+  <section class="outro" id="outro">
+    <p class="eyebrow">Votre voyage commence ici</p>
+    <h2 class="headline">La Mauritanie vous attend.</h2>
+    <p class="sub">Ce n'est qu'un début. Préparez votre séjour et découvrez le désert par vous-même.</p>
+    <div class="actions">
+      <a class="link" href="./" data-go="hero">Revoir le voyage ›</a>
+    </div>
+    <p class="credits" id="credits"></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script>
+/* =====================================================================
+   LANDMARKS : ajoutez une entrée ici, elle obtient automatiquement sa
+   section, son point de pagination et son vol sur le globe.
+   Si `image` ne se charge pas, un dégradé (c1 → c2) la remplace.
+   ===================================================================== */
+const SEUIL = 24000; const VARIANTS = {"richat":[["images/richat-6.avif",320566,940],["images/richat-5.avif",245192,940],["images/richat-4.avif",154503,940],["images/richat-3.avif",98300,720],["images/richat-2.avif",60296,560],["images/richat-1.avif",37400,400],["images/richat-0.avif",23339,400]],"nouakchott":[["images/nouakchott-6.avif",389838,1200],["images/nouakchott-5.avif",250350,1200],["images/nouakchott-4.avif",154798,1200],["images/nouakchott-3.avif",98112,900],["images/nouakchott-2.avif",59125,640],["images/nouakchott-1.avif",38097,480],["images/nouakchott-0.avif",23606,400]],"oualata":[["images/oualata-6.avif",377062,1200],["images/oualata-5.avif",238589,1200],["images/oualata-4.avif",154335,1200],["images/oualata-3.avif",94809,1000],["images/oualata-2.avif",58761,720],["images/oualata-1.avif",36680,560],["images/oualata-0.avif",23764,400]],"ben-amira":[["images/ben-amira-5.avif",239165,940],["images/ben-amira-4.avif",154590,940],["images/ben-amira-3.avif",98119,940],["images/ben-amira-2.avif",59655,640],["images/ben-amira-1.avif",36712,480],["images/ben-amira-0.avif",23495,400]],"ouadane":[["images/ouadane-4.avif",147132,683],["images/ouadane-3.avif",98303,683],["images/ouadane-2.avif",61327,640],["images/ouadane-1.avif",37468,480],["images/ouadane-0.avif",23594,400]],"chinguetti":[["images/chinguetti-4.avif",128611,1000],["images/chinguetti-3.avif",97918,1000],["images/chinguetti-2.avif",60903,800],["images/chinguetti-1.avif",38141,640],["images/chinguetti-0.avif",23155,480]]}; // généré par npm run discover:images
+
+const LANDMARKS = [
+  { id: 'richat', name: "L'Œil du Sahara", region: 'Adrar · Structure de Richât', lat: 21.12, lng: -11.40,
+    c1: '#d9a35b', c2: '#8a4b2a',
+    description: "Une spirale géologique de près de 40 km de diamètre, si vaste qu'on la voit depuis l'espace. Des millions d'années d'érosion ont dessiné ses anneaux concentriques." },
+  { id: 'nouakchott', name: 'Marché aux poissons de Nouakchott', region: 'Nouakchott · Plage des pêcheurs', lat: 18.08, lng: -15.98,
+    c1: '#e8a35a', c2: '#245a7a',
+    credit: { author: "Valerian Guillot", license: 'CC BY 2.0', url: "https://commons.wikimedia.org/wiki/File:Fishermen_boat_carrying_sardines_on_Nouakchott_beach_(31809787767).jpg" },
+    description: 'Au retour de centaines de pirogues colorées, la plage se transforme en un marché vibrant. Un spectacle quotidien inoubliable au cœur de la capitale.' },
+  { id: 'oualata', name: 'Oualata', region: "Hodh Ech Chargui · Patrimoine mondial de l'UNESCO", lat: 17.30, lng: -7.03,
+    c1: '#d48a6a', c2: '#7a2f2a',
+    credit: { author: "Kurt Dundy", license: 'CC BY 3.0', url: "https://commons.wikimedia.org/wiki/File:Oualata_Decorative_Entrance_1.jpg" },
+    description: "Une cité historique où les femmes ornent façades et portes de motifs peints en ocre et en blanc. L'un des plus beaux exemples d'architecture saharienne." },
+  { id: 'ben-amira', name: 'Monolithe de Ben Amira', region: 'Tiris Zemmour', lat: 21.00, lng: -13.00,
+    c1: '#e08a4a', c2: '#7a3418',
+    description: "L'un des plus grands monolithes du monde se dresse, solitaire, au milieu d'une plaine désertique. Au coucher du soleil, il s'embrase de reflets orangés." },
+  { id: 'ouadane', name: 'Ouadane', region: "Adrar · Patrimoine mondial de l'UNESCO", lat: 20.93, lng: -11.62,
+    c1: '#c99a62', c2: '#6e3f22',
+    credit: { author: "Clemens Schmillen", license: 'CC BY-SA 4.0', url: "https://commons.wikimedia.org/wiki/File:OuadaneOldTown3.jpg" },
+    description: "Un ksar de pierre accroché à une falaise, fondé au XIIᵉ siècle. Il fut une étape majeure du commerce du sel et de l'or à travers le Sahara." },
+  { id: 'chinguetti', name: 'Chinguetti, la vieille ville', region: "Adrar · Patrimoine mondial de l'UNESCO", lat: 20.46, lng: -12.36,
+    c1: '#e3b878', c2: '#b3672f',
+    description: 'Ancienne cité caravanière, célèbre pour sa mosquée en pierre sèche et son minaret carré. Ses bibliothèques familiales conservent des milliers de manuscrits rares.' },
+];
+
+/* Frontière de la Mauritanie (Natural Earth 1:110m, [lng, lat]) */
+const BORDER = [
+  [-12.17,14.62],[-12.83,15.30],[-13.44,16.04],[-14.10,16.30],[-14.58,16.60],[-15.14,16.59],[-15.62,16.37],[-16.12,16.46],
+  [-16.46,16.14],[-16.55,16.67],[-16.27,17.17],[-16.15,18.11],[-16.26,19.10],[-16.38,19.59],[-16.28,20.09],[-16.54,20.57],
+  [-17.06,21.00],[-16.85,21.33],[-12.93,21.33],[-13.12,22.77],[-12.87,23.28],[-11.94,23.37],[-11.97,25.93],[-8.69,25.88],
+  [-8.68,27.40],[-4.92,24.97],[-6.45,24.96],[-5.97,20.64],[-5.49,16.33],[-5.32,16.20],[-5.54,15.50],[-9.55,15.49],
+  [-9.70,15.26],[-10.09,15.33],[-10.65,15.13],[-11.35,15.41],[-11.67,15.39],[-11.83,14.80],[-12.17,14.62]
+];
+const MAURITANIA = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [BORDER] } };
+
+/* ---------- Environnement ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CORES = navigator.hardwareConcurrency || 8;
+const WEAK = CORES <= 4 || (navigator.deviceMemory || 8) <= 4 || (matchMedia('(max-width: 820px)').matches && CORES <= 6);
+const MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const TEX = 'https://cdn.jsdelivr.net/npm/three-globe/example/img/';
+
+/* Ciel étoilé généré localement (0 octet réseau au lieu de 904 Ko pour night-sky.png).
+   Dessiné une fois sur un petit canvas, servi au globe en image de fond. */
+function starfieldUrl() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const x = c.getContext('2d');
+  x.fillStyle = '#04050b'; x.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 1400; i++) {
+    const r = Math.random() * 1.1 + 0.2, a = Math.random() * 0.7 + 0.3;
+    x.globalAlpha = a; x.fillStyle = Math.random() < 0.1 ? '#cfe0ff' : '#ffffff';
+    x.beginPath(); x.arc(Math.random() * c.width, Math.random() * c.height, r, 0, 6.283); x.fill();
+  }
+  x.globalAlpha = 1;
+  return c.toDataURL('image/png');
+}
+const fmt = (n) => Math.abs(n).toFixed(2).replace('.', ',');
+
+/* ---------- Défilement fluide ----------
+   Souris/pavé tactile : Lenis lisse la molette (comme sur apple.com) puis aligne
+   doucement la section la plus proche. Tactile : défilement natif + scroll-snap CSS. */
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.clearScrollMemory('manual'); // sinon ScrollTrigger remet « auto » au chargement et le navigateur restaure une vieille position
+const expoOut = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+let lenis = null;
+if (MOUSE && !REDUCED && window.Lenis) {
+  lenis = new Lenis({ lerp: 0.085, virtualScroll: wheelToPage });
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  let snapT = 0;
+  lenis.on('scroll', () => {
+    ScrollTrigger.update();
+    clearTimeout(snapT);
+    snapT = setTimeout(snapToSection, 180);
+  });
+} else document.documentElement.classList.add('snap');
+
+// Molette / pavé tactile : un geste = une page. La page glisse jusqu'à la section suivante
+// (ou précédente) ; les crans ou l'inertie reçus pendant le mouvement sont ignorés, et un
+// nouveau geste n'est pris en compte qu'après une courte pause (fin de l'inertie).
+let paging = false, lastWheel = 0;
+function wheelToPage({ deltaY, event }) {
+  if (event.type !== 'wheel' || event.ctrlKey) return true;       // tactile, zoom : comportement normal
+  const secs = [...document.querySelectorAll('main > section')];
+  const y = paging ? lenis.targetScroll : window.scrollY, vh = innerHeight;   // position réelle
+  const cur = secs.findLast((x) => x.offsetTop <= y + 2) || secs[0];
+  // section plus haute que l'écran : on la parcourt librement jusqu'à son bord
+  const end = cur.offsetTop + cur.offsetHeight - vh;
+  if (cur.offsetHeight > vh + 2 && ((deltaY > 0 && y < end - 2) || (deltaY < 0 && y > cur.offsetTop + 2))) return true;
+  event.preventDefault();
+  const now = performance.now(), gap = now - lastWheel;
+  lastWheel = now;
+  if (paging || gap < 160 || Math.abs(deltaY) < 2) return false;
+  const i = secs.indexOf(cur) + (deltaY > 0 ? 1 : -1);
+  const target = secs[Math.max(0, Math.min(secs.length - 1, i))];
+  if (Math.abs(target.offsetTop - y) < 2) return false;
+  paging = true;
+  lenis.scrollTo(target, { duration: 1.1, easing: expoOut, lock: true, force: true, onComplete: () => { paging = false; } });
+  return false;
+}
+function snapToSection() {
+  // aligne sur la section suivante (ou précédente) dans le sens du défilement
+  const y = scrollY, vh = innerHeight, dir = lenis.direction || 1;
+  const secs = [...document.querySelectorAll('main > section')];
+  for (const sec of secs) {
+    const top = sec.offsetTop, bottom = top + sec.offsetHeight - vh;
+    if (y > top + 2 && y < bottom - 2) return;      // section plus haute que l'écran : lecture libre
+  }
+  const target = dir > 0 ? secs.find((x) => x.offsetTop >= y - 2) : secs.findLast((x) => x.offsetTop <= y + 2);
+  if (target && Math.abs(target.offsetTop - y) > 2) lenis.scrollTo(target, { duration: 1.2, easing: expoOut });
+}
+function goTo(el) {
+  if (lenis) lenis.scrollTo(el, { duration: 1.6, easing: expoOut });
+  else el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+}
+
+/* ---------- Sections des lieux + pagination ---------- */
+const wrap = document.getElementById('landmarks');
+const dots = document.getElementById('dots');
+LANDMARKS.forEach((l, i) => {
+  const s = document.createElement('section');
+  s.className = 'landmark';
+  s.id = l.id;
+  s.setAttribute('aria-labelledby', `t-${l.id}`);
+  s.innerHTML = `
+    <article class="card material">
+      <p class="eyebrow">${l.region}</p>
+      <h2 id="t-${l.id}">${l.name}</h2>
+      <p>${l.description}</p>
+      <div class="meta"><span>${fmt(l.lat)}° N · ${fmt(l.lng)}° ${l.lng < 0 ? 'O' : 'E'}</span><span>${i + 1} sur ${LANDMARKS.length} · <b class="w">—</b></span></div>
+    </article>
+    <div class="stage">
+      <div class="photo"><div class="tilt" style="--c1:${l.c1};--c2:${l.c2}">
+        <div class="frame"><img alt="${l.name}" decoding="async" width="1000" height="1000"><div class="shine"></div></div>
+        <span class="badge">${l.region.split(' · ')[0]}</span>
+      </div></div>
+    </div>`;
+  const img = s.querySelector('img');
+  img.addEventListener('error', () => {
+    const ph = document.createElement('div');
+    ph.className = 'ph'; ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', l.name);
+    ph.textContent = l.name;
+    img.replaceWith(ph);
+  }, { once: true });
+  wrap.appendChild(s);
+
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', l.name);
+  b.innerHTML = `<span>${l.name}</span>`;
+  b.onclick = () => goTo(s);
+  dots.appendChild(b);
+});
+wrap.replaceWith(...wrap.children);
+// Crédits des photos sous licence libre (Wikimedia Commons, images recadrées et compressées)
+document.getElementById('credits').innerHTML = 'Photos&nbsp;: ' + LANDMARKS.filter((l) => l.credit).map((l) =>
+  `${l.name.split(',')[0]} © <a href="${l.credit.url}" target="_blank" rel="noopener">${l.credit.author}</a>, ${l.credit.license}`).join(' · ') + ' (Wikimedia Commons, recadrées).'; // chaque section doit être un enfant direct pour le scroll-snap
+
+/* ---------- Globe ---------- */
+const globe = new Globe(document.getElementById('globe'), {
+  rendererConfig: { antialias: !WEAK, powerPreference: WEAK ? 'low-power' : 'high-performance' },
+})
+  .width(innerWidth).height(innerHeight)
+  .backgroundColor('#05070f')
+  .backgroundImageUrl(starfieldUrl())
+  .globeImageUrl(TEX + 'earth-day.jpg')
+  .showAtmosphere(true).atmosphereColor('#8ab4ff').atmosphereAltitude(0.2)
+  // pays : remplissage doux et fixe + une lumière qui circule le long de la frontière
+  // (animée sans recalculer la géométrie, donc fluide)
+  .polygonCapColor(() => 'rgba(255,159,69,0.14)')
+  .polygonSideColor(() => 'rgba(255,159,69,0.05)')
+  .polygonStrokeColor(() => 'rgba(242,200,121,0.55)')
+  .polygonAltitude(0.004)
+  .polygonsTransitionDuration(REDUCED ? 0 : 1000)
+  .pathPoints((d) => d).pathPointLat((p) => p[1]).pathPointLng((p) => p[0]).pathPointAlt(0.006)
+  .pathColor(() => ['rgba(255,159,69,0)', '#ffd28a', 'rgba(255,159,69,0)'])
+  .pathStroke(WEAK ? null : 2.4)
+  .pathDashLength(0.35).pathDashGap(0.15).pathDashAnimateTime(REDUCED ? 0 : 9000)
+  .pathTransitionDuration(0)
+  .ringColor(() => (t) => `rgba(255,159,69,${(1 - t) * 0.9})`)
+  .ringMaxRadius(2.4).ringPropagationSpeed(2).ringRepeatPeriod(REDUCED ? 0 : 1200)
+  .htmlElement(() => { const d = document.createElement('div'); d.className = 'pin'; return d; })
+  .htmlAltitude(0.01);
+// relief (earth-topology.png, 378 Ko) retiré : gain de poids, différence visuelle minime
+const PR = WEAK ? 1 : Math.min(devicePixelRatio, 1.5);
+globe.renderer().setPixelRatio(PR);
+// Résolution adaptative : sur les pages des lieux, le globe remplit tout l'écran mais n'est
+// qu'un fond assombri derrière les cartes ; le dessiner à 70 % de la résolution divise
+// presque par deux le travail de la carte graphique (mesuré : ~35 → ~50 images/s sur Intel UHD).
+let prNow = PR;
+function setGlobeRes(f) {
+  const pr = Math.max(0.5, PR * f);
+  if (Math.abs(pr - prNow) < 0.01) return;
+  prNow = pr; globe.renderer().setPixelRatio(pr);
+}
+
+const controls = globe.controls();
+controls.enableZoom = false;
+controls.enablePan = false;
+controls.enableDamping = false; // pas d'inertie : la caméra s'arrête net à la fin de chaque vol
+controls.autoRotate = !REDUCED;
+controls.autoRotateSpeed = 0.35;
+globe.pointOfView({ lat: 15, lng: -10, altitude: 2.6 }, 0);
+
+let resizeRaf = 0;
+addEventListener('resize', () => {
+  cancelAnimationFrame(resizeRaf);
+  resizeRaf = requestAnimationFrame(() => globe.width(innerWidth).height(innerHeight));
+});
+
+/* Vol continu, comme Google Earth : la position accélère puis ralentit pendant
+   que l'altitude suit un arc (montée puis plongée). Piloté par GSAP : un nouveau
+   vol repart en douceur de la position actuelle de la caméra. */
+let flight = null;
+function flyTo(lat, lng, altitude, onDone) {
+  if (flight) flight.kill();
+  const from = globe.pointOfView();
+  if (REDUCED) { globe.pointOfView({ lat, lng, altitude }, 0); onDone && onDone(); return; }
+  const dLng = ((lng - from.lng + 540) % 360) - 180;            // chemin le plus court
+  const dist = Math.hypot(lat - from.lat, dLng);
+  const arc = Math.min(0.9, dist / 22) * (from.altitude < 1.2 && altitude < 1.2 ? 1 : 0.4);
+  const duration = Math.min(3, Math.max(1.6, 1.2 + dist / 18));
+  const o = { t: 0 };
+  flight = gsap.to(o, {
+    t: 1, duration, ease: 'power2.inOut',
+    onUpdate() {
+      const t = o.t;
+      globe.pointOfView({
+        lat: from.lat + (lat - from.lat) * t,
+        lng: from.lng + dLng * t,
+        altitude: from.altitude + (altitude - from.altitude) * t + arc * Math.sin(Math.PI * t),
+      }, 0);
+    },
+    onComplete: () => { flight = null; onDone && onDone(); },
+  });
+}
+
+/* Préchauffage : la première apparition de la frontière et des anneaux compile leurs
+   programmes graphiques (≈ 300 ms d'image bloquée, mesuré). On les affiche une fois,
+   transparents, pendant que le visiteur lit l'accueil : ensuite les changements de page
+   sont fluides. */
+function warmUp() {
+  if (borderOn) return;                                   // déjà affichés pour de vrai
+  const clear = () => 'rgba(0,0,0,0)';
+  const cols = ['polygonCapColor', 'polygonSideColor', 'polygonStrokeColor', 'pathColor', 'ringColor'];
+  const saved = cols.map((c) => globe[c]());
+  globe.polygonCapColor(clear).polygonSideColor(clear).polygonStrokeColor(clear)
+    .pathColor(() => [clear(), clear()]).ringColor(() => clear)
+    .polygonsData([MAURITANIA]).pathsData([BORDER]).ringsData([LANDMARKS[0]]);
+  setTimeout(() => {
+    cols.forEach((c, i) => globe[c](saved[i]));
+    if (!borderOn) globe.polygonsData([]).pathsData([]).ringsData([]);
+  }, 700);
+}
+addEventListener('load', () => (window.requestIdleCallback || setTimeout)(warmUp, { timeout: 1500 }));
+
+/* ---------- Scènes ---------- */
+const dotButtons = [...dots.children];
+let current = '', borderOn = null, activeIdx = -1;
+function showBorder(on) {
+  if (on === borderOn) return;                    // évite de reconstruire la géométrie
+  borderOn = on;
+  globe.polygonsData(on ? [MAURITANIA] : []).pathsData(on ? [BORDER] : []);
+}
+function setScene(name, idx = -1) {
+  if (name === current) return;
+  current = name;
+  onScenePage(name);
+  document.body.classList.toggle('in-landmark', idx >= 0);
+  dots.classList.toggle('hidden', name === 'hero');
+  dotButtons.forEach((b, i) => b.setAttribute('aria-current', i === idx ? 'true' : 'false'));
+  controls.autoRotate = false;
+  activeIdx = idx;
+  window.onSceneTilt && window.onSceneTilt(idx);
+
+  if (name === 'hero' || name === 'outro') {
+    setGlobeRes(1);
+    showBorder(false); globe.ringsData([]).htmlElementsData([]);
+    flyTo(15, -10, name === 'outro' ? 2.3 : 2.6, () => { controls.autoRotate = !REDUCED; });
+  } else {
+    const l = LANDMARKS[idx];
+    setGlobeRes(0.7);
+    showBorder(true); globe.ringsData([l]).htmlElementsData([l]);
+    // Décale la caméra pour que le repère tombe dans une zone libre : au-dessus de la
+    // carte (ordinateur, carte à gauche) ou de la photo (mobile).
+    // dx, dy = position voulue en fraction de la demi-fenêtre.
+    const alt = 0.32, wide = innerWidth > 820;
+    const dx = wide ? -0.5 : -0.05, dy = wide ? 0.68 : 0.78;
+    const halfDeg = 26.7 * alt;                       // ≈ demi-hauteur visible en degrés (caméra à 50°)
+    flyTo(l.lat - dy * halfDeg,
+          l.lng - dx * (innerWidth / innerHeight) * halfDeg / Math.cos(l.lat * Math.PI / 180), alt);
+  }
+}
+
+gsap.defaults({ ease: 'expo.out' });
+const scenes = [['hero', -1], ...LANDMARKS.map((l, i) => [l.id, i]), ['outro', -1]];
+scenes.forEach(([id, idx]) => ScrollTrigger.create({
+  trigger: '#' + CSS.escape(id), start: 'top 55%', end: 'bottom 45%',
+  onToggle: (self) => self.isActive && setScene(id, idx),
+}));
+
+/* ---------- Apparitions (longues et douces, à la manière d'Apple) ---------- */
+if (!REDUCED) {
+  gsap.from('.hero > *:not(.scroll-hint)', { y: 30, opacity: 0, duration: 1.6, stagger: 0.12, delay: 0.2 });
+  gsap.from('.nav', { y: -52, duration: 1.2, delay: 0.1 });
+
+  document.querySelectorAll('.landmark').forEach((s) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: s, start: 'top 60%', toggleActions: 'play none none reverse' } });
+    tl.fromTo(s.querySelector('.photo'),
+      { rotateY: -24, rotateX: 6, z: -260, opacity: 0, transformOrigin: '50% 50% -160px' },
+      { rotateY: 0, rotateX: 0, z: 0, opacity: 1, duration: 1.8, delay: 0.35 })
+      .from(s.querySelectorAll('.card > *'), { y: 18, opacity: 0, duration: 1.2, stagger: 0.07 }, '<0.25');
+    // légère parallaxe de profondeur pendant le défilement
+    gsap.fromTo(s.querySelector('.stage'), { y: 24 }, { y: -24, ease: 'none',
+      scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+  });
+  document.querySelectorAll('.outro > *:not(.credits)').forEach((el) =>
+    gsap.from(el, { y: 28, opacity: 0, duration: 1.4,
+      scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' } }));
+}
+
+/* ---------- Survol des photos : zoom vers la position de la souris ---------- */
+if (!REDUCED && MOUSE) {
+  const ZOOM = 1.7;
+  document.querySelectorAll('.frame').forEach((frame) => {
+    let qx, qy, media;
+    frame.addEventListener('pointerenter', () => {
+      media = frame.firstElementChild;                // <img> ou dégradé de remplacement
+      qx = gsap.quickTo(media, 'x', { duration: 0.9, ease: 'power3.out' });
+      qy = gsap.quickTo(media, 'y', { duration: 0.9, ease: 'power3.out' });
+      gsap.to(media, { scale: ZOOM, duration: 1.1, overwrite: 'auto' });
+    });
+    frame.addEventListener('pointermove', (e) => {
+      if (!qx) return;
+      const r = frame.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      // décale l'image pour que le point sous la souris reste sous la souris
+      qx((0.5 - px) * (ZOOM - 1) * r.width);
+      qy((0.5 - py) * (ZOOM - 1) * r.height);
+    });
+    frame.addEventListener('pointerleave', () => {
+      if (!media) return;
+      gsap.to(media, { scale: 1, x: 0, y: 0, duration: 1.1, overwrite: 'auto' });
+      qx = qy = null;
+    });
+  });
+}
+
+/* ---------- Légère inclinaison 3D (souris ou gyroscope) ---------- */
+if (!REDUCED) {
+  const tilts = [...document.querySelectorAll('.tilt')].map((t) => {
+    const sh = t.querySelector('.shine'), o = { duration: 1.2, ease: 'power3.out' };
+    return { rx: gsap.quickTo(t, 'rotationX', o), ry: gsap.quickTo(t, 'rotationY', o),
+      sx: gsap.quickTo(sh, 'xPercent', o), sy: gsap.quickTo(sh, 'yPercent', o) };
+  });
+  let raf = 0, nx = 0, ny = 0, cur = null;
+  const set = (T, x, y) => { T.ry(x * 6); T.rx(-y * 5); T.sx(x * 12); T.sy(y * 10); };
+  // changement de scène : la photo quittée revient à plat, seule la photo visible suit la souris
+  window.onSceneTilt = (idx) => {
+    if (cur) set(cur, 0, 0);
+    cur = tilts[idx] || null;
+    if (cur) set(cur, nx, ny);
+  };
+  window.onSceneTilt(activeIdx);                 // page ouverte au milieu du parcours
+  const apply = (x, y) => {                      // x, y dans [-1, 1] ; une seule mise à jour par image
+    nx = x; ny = y;
+    if (raf || !cur) return;
+    raf = requestAnimationFrame(() => { raf = 0; cur && set(cur, nx, ny); });
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') apply(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  }, { passive: true });
+  const onGyro = (e) => {
+    if (e.gamma == null) return;
+    apply(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30)));
+  };
+  // iOS demande une autorisation : elle est demandée au toucher du bouton de départ
+  const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+  window.enableGyro = async () => {
+    try {
+      if (needsPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+      addEventListener('deviceorientation', onGyro, { passive: true });
+    } catch (_) { /* pas de gyroscope */ }
+  };
+  if (!needsPermission) window.enableGyro();
+}
+
+document.getElementById('start').addEventListener('click', () => {
+  window.enableGyro && window.enableGyro();
+  goTo(document.querySelector('.landmark'));   // premier lieu
+});
+
+/* Économie de batterie : le globe s'arrête quand l'onglet est caché */
+/* ---------- Règle EROOM, page après page ----------
+   Une « page » = une étape du parcours : Accueil, chaque lieu, Fin.
+   - La première page visitée charge tout (HTML, scripts, polices, textures du globe,
+     et sa photo si c'est un lieu) : c'est le point haut de référence.
+   - Ensuite, chaque page pèse au plus max(SEUIL, ⅔ × poids de la page précédente).
+     Une page de lieu choisit pour cela la version de sa photo qui tient dans ce budget
+     (VARIANTS, du plus lourd au plus léger) ; l'Accueil et la Fin, déjà chargés, ne
+     demandent plus rien (0 o).
+   Poids mesurés dans le navigateur (Resource Timing, octets compressés, même depuis
+   le cache) ; le manifeste sert à choisir la version avant de la télécharger.
+   Un rechargement de l'onglet recommence une visite. */
+const pageOf = (scene) => (scene === 'hero' ? 'accueil' : scene === 'outro' ? 'fin' : scene);
+const eroom = window.eroom = { pages: [], total: 0 };   // historique : { id, w, budget }
+function fmtW(b) { return b >= 1e6 ? (b / 1e6).toFixed(2).replace('.', ',') + ' Mo' : (b / 1e3).toFixed(1).replace('.', ',') + ' Ko'; }
+function sizeOf(e) { return e ? e.encodedBodySize || e.transferSize || 0 : 0; }
+const photoUrls = new Set(Object.values(VARIANTS).flat().map(([u]) => new URL(u, location.href).href));
+function shellWeight() {                       // tout ce que la page a chargé, sauf les photos
+  let w = sizeOf(performance.getEntriesByType('navigation')[0]);
+  for (const e of performance.getEntriesByType('resource')) if (!photoUrls.has(e.name)) w += sizeOf(e);
+  return w;
+}
+/* Poids de la coquille, STABLE d'un rechargement à l'autre.
+   Les octets mesurés (encodedBodySize) ne dépendent pas du cache, mais ils arrivent
+   peu à peu pendant le chargement : mesurer trop tôt donnait un point de référence
+   différent à chaque actualisation. On garde donc la valeur « pleinement chargée »
+   (le maximum vu) dans sessionStorage, et on la réutilise dès la 1re image au rechargement. */
+const SHELL_KEY = 'eroom:shell:v2';
+let shellBytes = +(sessionStorage.getItem(SHELL_KEY) || 0);
+function refShell() {
+  const live = shellWeight();
+  if (live > shellBytes) { shellBytes = live; try { sessionStorage.setItem(SHELL_KEY, shellBytes); } catch (_) {} }
+  return shellBytes;
+}
+function measured(url) { return sizeOf(performance.getEntriesByName(new URL(url, location.href).href)[0]); }
+
+function loadPhoto(id, [url, bytes]) {
+  const sec = document.getElementById(id), img = sec.querySelector('.frame img');
+  sec.querySelector('.meta .w').textContent = fmtW(bytes);
+  if (!img || img.getAttribute('src') === url) return;
+  img.classList.remove('ok');
+  img.onload = () => img.classList.add('ok');
+  img.src = url;
+}
+
+var booting = true, pageTimer = 0, weightEl = document.getElementById('weight'); // var : setScene peut être appelé avant cette ligne (ScrollTrigger)
+function onScenePage(scene) {
+  // une page n'est comptée que si le visiteur s'y arrête (pas en la traversant)
+  clearTimeout(pageTimer);
+  if (booting !== false) return;             // démarrage (undefined : la ligne « var » n'a pas encore été lue) : on attend d'être sur la section de l'URL
+  pageTimer = setTimeout(() => commitPage(pageOf(scene)), 450);
+}
+function commitPage(id) {
+  const prev = eroom.pages.at(-1);
+  if (prev && prev.id === id) return;
+  const budget = prev ? Math.max(SEUIL, Math.floor(prev.w * 2 / 3)) : Infinity;
+  const p = { id, budget, w: 0, first: !prev };
+  const vs = VARIANTS[id];
+  if (vs) {
+    p.v = vs.find(([, b]) => b <= budget) || vs.at(-1);  // la plus belle version qui tient
+    p.w = p.v[1];
+    loadPhoto(id, p.v);
+  }
+  if (p.first) p.w += refShell();
+  eroom.pages.push(p);
+  setUrl(id, p.first);
+  showWeight();
+}
+
+/* ---------- Une URL par page : /, /richat, /nouakchott…, /fin ----------
+   L'URL suit le défilement (history.pushState) ; « Précédent » du navigateur
+   ramène à la page d'avant ; une URL ouverte directement affiche sa section. */
+const PAGE_IDS = ['accueil', ...LANDMARKS.map((l) => l.id), 'fin'];
+const BASE = (() => {                       // dossier du site (fonctionne aussi dans un sous-dossier)
+  const path = location.pathname;
+  for (const id of [...PAGE_IDS, 'index.html']) if (path.endsWith('/' + id)) return path.slice(0, -id.length);
+  return path.endsWith('/') ? path : path.slice(0, path.lastIndexOf('/') + 1);
+})();
+const urlOf = (id) => BASE + (id === 'accueil' ? '' : id);
+const sceneOfPath = () => {
+  const id = location.pathname.slice(BASE.length);
+  return id === 'fin' ? 'outro' : LANDMARKS.some((l) => l.id === id) ? id : 'hero';
+};
+const TITLE = document.title;
+let popTarget = null;                       // page visée par « Précédent / Suivant »
+function setUrl(id, replace) {
+  const l = LANDMARKS.find((x) => x.id === id);
+  document.title = l ? `${l.name} · ${TITLE}` : id === 'fin' ? `Bon voyage · ${TITLE}` : TITLE;
+  if (popTarget) {
+    const reached = id === popTarget;
+    popTarget = null;
+    if (reached) return;                    // l'URL est déjà la bonne
+  }
+  if (location.pathname === urlOf(id)) return;
+  history.scrollRestoration = 'manual';     // réglage propre à chaque entrée d'historique
+  history[replace ? 'replaceState' : 'pushState']({ page: id }, '', urlOf(id));
+  history.scrollRestoration = 'manual';
+}
+addEventListener('popstate', () => {
+  popTarget = pageOf(sceneOfPath());
+  // comme sur un site classique, « Précédent » affiche la page tout de suite (le globe, lui, vole en douceur)
+  history.scrollRestoration = 'manual';
+  const el = document.getElementById(sceneOfPath());
+  const jump = () => {
+    window.scrollTo(0, el.offsetTop);
+    if (lenis) { lenis.resize(); lenis.scrollTo(el.offsetTop, { immediate: true, force: true }); }
+  };
+  jump();
+  requestAnimationFrame(jump);              // au cas où le navigateur restaure sa propre position
+});
+// Les chiffres du bandeau défilent en douceur vers leur nouvelle valeur (compteur)
+const counters = new Map();
+function rollTo(id, value, prefix = '') {
+  const el = document.getElementById(id);
+  let c = counters.get(id);
+  if (!c) { c = { v: value, to: null, tw: null }; counters.set(id, c); el.textContent = prefix + fmtW(value); }
+  if (c.to === value && c.prefix === prefix) return;
+  c.to = value; c.prefix = prefix;
+  if (c.tw) c.tw.kill();
+  const draw = () => { el.textContent = prefix + fmtW(Math.round(c.v)); };
+  if (REDUCED) { c.v = value; draw(); return; }
+  c.tw = gsap.to(c, { v: value, duration: 1.1, ease: 'power3.out', onUpdate: draw, onComplete: draw });
+}
+function showWeight() {
+  const p = eroom.pages.at(-1), f = eroom.pages[0];
+  if (!p) return;
+  weightEl.classList.remove('hidden');        // bandeau visible sur tout le parcours (accueil compris)
+  // La 1re page (référence) garde le poids de coquille figé ; les budgets sont recalculés
+  // depuis la chaîne à chaque affichage, donc l'ordre reste cohérent quand les octets se stabilisent.
+  f.w = (f.v ? f.v[1] : 0) + refShell();
+  let prev = null;
+  for (const x of eroom.pages) {
+    if (x.v && measured(x.v[0])) x.w = x.v[1];  // poids réel (= manifeste, stable d'un rechargement à l'autre)
+    x.budget = prev === null ? Infinity : Math.max(SEUIL, Math.floor(prev.w * 2 / 3));
+    prev = x;
+  }
+  eroom.total = eroom.pages.reduce((a, x) => a + x.w, 0);
+  const ok = p.w <= p.budget;
+  rollTo('w-page', p.w);
+  const okEl = document.getElementById('w-ok'), okTxt = p.first ? '' : ok ? '✅' : '❌';
+  if (okEl.dataset.page !== String(eroom.pages.length)) {      // nouvelle page : le ✅ réapparaît
+    okEl.dataset.page = eroom.pages.length;
+    okEl.classList.add('pop'); requestAnimationFrame(() => requestAnimationFrame(() => okEl.classList.remove('pop')));
+  }
+  okEl.textContent = okTxt;
+  if (p.first) { document.getElementById('w-budget').textContent = 'référence'; counters.delete('w-budget'); }
+  else rollTo('w-budget', p.budget, 'budget ');
+  rollTo('w-total', eroom.total);
+}
+let wRaf = 0;
+const refreshWeight = () => { if (!wRaf) wRaf = requestAnimationFrame(() => { wRaf = 0; showWeight(); }); };
+new PerformanceObserver(refreshWeight).observe({ type: 'resource', buffered: true });
+addEventListener('load', refreshWeight);
+
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); goTo(document.getElementById(a.dataset.go));
+}));
+// Démarrage : on se place sur la section de l'URL (tout de suite, puis à nouveau quand
+// ScrollTrigger a recalculé la page), et seulement ensuite la première page est comptée.
+history.scrollRestoration = 'manual';
+{
+  const start = document.getElementById(sceneOfPath());
+  const place = () => {
+    if (start.id === 'hero') return;
+    window.scrollTo(0, start.offsetTop);
+    if (lenis) { lenis.resize(); lenis.scrollTo(start.offsetTop, { immediate: true, force: true }); }
+  };
+  place();
+  ScrollTrigger.addEventListener('refresh', place);   // ScrollTrigger remet le défilement à 0 en recalculant
+  const ready = () => {
+    ScrollTrigger.refresh(); place(); ScrollTrigger.update();
+    ScrollTrigger.removeEventListener('refresh', place);
+    requestAnimationFrame(() => { booting = false; onScenePage(start.id); });
+  };
+  if (document.readyState === 'complete') ready(); else addEventListener('load', () => setTimeout(ready, 0), { once: true });
+}
+
+document.addEventListener('visibilitychange', () =>
+  document.hidden ? globe.pauseAnimation() : globe.resumeAnimation());
+</script>
+</body>
+</html>

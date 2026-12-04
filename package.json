@@ -1,0 +1,21 @@
+{
+  "name": "mauritanie-360-eroom",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "discover": "node scripts/serve-discover.mjs",
+    "discover:images": "node scripts/discover-images.mjs",
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  }
+}

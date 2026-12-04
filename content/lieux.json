@@ -1,0 +1,48 @@
+{
+  "accueil": {
+    "slug": "index",
+    "photo": "richat",
+    "region": "Bienvenue",
+    "name": "Mauritanie, entre sable et océan",
+    "desc": "Ksour millénaires, monolithes et côtes sauvages : explorez le pays à 360°, et regardez ce site s'alléger à chaque page.",
+    "alt": "Vue aérienne des anneaux concentriques du Guelb er Richât dans le désert de l'Adrar"
+  },
+  "lieux": [
+    {
+      "slug": "richat",
+      "photo": "richat",
+      "region": "Adrar",
+      "name": "Guelb er Richât, l'Œil de l'Afrique",
+      "desc": "Une spirale géologique de 40 km de diamètre, visible depuis l'espace, qui s'ouvre au cœur du Sahara.",
+      "alt": "Anneaux concentriques du Guelb er Richât vus depuis un promontoire rocheux"
+    },
+    {
+      "slug": "chinguetti",
+      "photo": "chinguetti",
+      "region": "Adrar · Patrimoine mondial de l'UNESCO",
+      "name": "Chinguetti",
+      "desc": "Cité caravanière de pierre sèche, célèbre pour son minaret couronné et ses bibliothèques de manuscrits anciens.",
+      "alt": "Minaret en pierre sèche de Chinguetti, couronné de pinacles, devant les dunes au coucher du soleil"
+    },
+    {
+      "slug": "ben-amira",
+      "photo": "ben-amira",
+      "region": "Tiris Zemmour",
+      "name": "Monolithe de Ben Amira",
+      "desc": "L'un des plus grands monolithes du monde surgit de la plaine désertique et s'embrase au coucher du soleil.",
+      "alt": "Monolithe de Ben Amira, immense rocher orangé dressé dans la plaine au coucher du soleil"
+    },
+    {
+      "slug": "nouakchott",
+      "photo": "nouakchott",
+      "region": "Nouakchott",
+      "name": "Port de pêche de Nouakchott",
+      "desc": "Chaque soir, des centaines de pirogues multicolores reviennent sur la plage, dans un marché au poisson animé.",
+      "alt": "Pirogues peintes de couleurs vives alignées sur la plage de Nouakchott, pêcheurs au coucher du soleil"
+    },
+    { "slug": "ouadane", "name": "Ouadane", "region": "Adrar · UNESCO", "desc": "Ksar de pierre accroché à une falaise, ancien carrefour du commerce transsaharien.", "alt": "Ksar de Ouadane" },
+    { "slug": "terjit", "name": "Oasis de Terjit", "region": "Adrar", "desc": "Palmeraie cachée dans un canyon, avec des sources fraîches au milieu du désert.", "alt": "Oasis de Terjit" },
+    { "slug": "banc-arguin", "name": "Banc d'Arguin", "region": "Côte atlantique · UNESCO", "desc": "Des millions d'oiseaux migrateurs et les lanches à voile des pêcheurs imraguen.", "alt": "Parc national du Banc d'Arguin" },
+    { "slug": "oualata", "name": "Oualata", "region": "Hodh Ech Chargui · UNESCO", "desc": "Ville aux façades ornées de motifs peints, ocres et blancs.", "alt": "Façades décorées de Oualata" }
+  ]
+}
